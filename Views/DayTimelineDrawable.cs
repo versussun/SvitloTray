@@ -46,9 +46,15 @@ public sealed class DayTimelineDrawable : IDrawable
         for (int h = 0; h <= 24; h += 3)
         {
             float x = left + width * h / 24f;
-            canvas.DrawString($"{h:00}", x - 12, top + height + 2, 24, labelsHeight,
-                Microsoft.Maui.Graphics.HorizontalAlignment.Center,
-                Microsoft.Maui.Graphics.VerticalAlignment.Top);
+            // "00" and "24" are aligned to the ends of the bar, otherwise half of them is clipped.
+            var (labelX, align) = h switch
+            {
+                0 => (left, Microsoft.Maui.Graphics.HorizontalAlignment.Left),
+                24 => (left + width - 24, Microsoft.Maui.Graphics.HorizontalAlignment.Right),
+                _ => (x - 12, Microsoft.Maui.Graphics.HorizontalAlignment.Center),
+            };
+            canvas.DrawString($"{h:00}", labelX, top + height + 2, 24, labelsHeight,
+                align, Microsoft.Maui.Graphics.VerticalAlignment.Top);
         }
 
         if (NowMinute is int now)

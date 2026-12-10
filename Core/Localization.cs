@@ -111,6 +111,9 @@ public static class S
     public static string TomorrowChanged => T("Графік на завтра змінився", "Tomorrow's schedule has changed");
     public static string Outages(string periods) => T($"Відключення: {periods}", $"Outages: {periods}");
 
+    /// <summary>Android notification channel name (shown in the system notification settings).</summary>
+    public static string NotificationChannel => T("Відключення та графік", "Outages and schedule");
+
     // ---------- Tray ----------
     public static string TrayLoading => T("Завантажую графік…", "Loading schedule…");
     public static string TrayInitialTooltip => T("Світло: завантажую графік…", "Svitlo: loading schedule…");
@@ -157,6 +160,7 @@ public static class S
     public static string HousePlaceholder => T("Номер будинку", "House number");
     public static string QueuePickerTitle => T("Черга (черга.підгрупа)", "Queue (queue.subgroup)");
     public static string NotificationsAndStartup => T("Сповіщення та запуск", "Notifications and startup");
+    public static string NotificationsSection => T("Сповіщення", "Notifications");
     public static string NotifyPickerTitle => T("Попереджати перед зміною", "Warn before a change");
     public static string NotifyNever => T("Не сповіщати", "Don't notify");
     public static string NotifyBefore(int minutes) => T($"За {minutes} хвилин", $"{minutes} minutes before");

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- MAUI's primary color (#2c3e50) stays dark navy in the dark theme, where Material draws black text on it:
+	     a lighter blue keeps the buttons readable and the check boxes visible on the dark background. -->
+	<color name="colorPrimary">#9DB9D6</color>
+</resources>

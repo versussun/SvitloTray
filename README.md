@@ -1,4 +1,4 @@
-# Svitlo — power outage schedule in the tray (.NET MAUI, Windows)
+# Svitlo — power outage schedule in the tray (.NET MAUI, Windows and Android)
 
 The notification area icon shows how much time is left until the power state changes:
 
@@ -64,7 +64,7 @@ So the app does what the energy-ua.info site does itself. The site renders pages
 `Core/ScheduleCalculator.GetSegments` is a direct port of `getSegments()` from the site's `assets/js/schedule-live.js`. The day is split at every boundary; `red` wins over `yellow`, `yellow` wins over `green`; adjacent pieces with the same status are merged.
 On top of that, the app joins "today" and "tomorrow" into one timeline, so the next power on/off is computed across midnight too.
 
-Pages are loaded with a plain `HttpClient`. If Cloudflare blocks it, the page is opened in an invisible WebView2 (the same Edge engine) and the JSON is taken from the DOM.
+Pages are loaded with a plain `HttpClient` (the managed `SocketsHttpHandler` on both platforms: Cloudflare answers Android's own Java HTTP stack with 403). If Cloudflare blocks it anyway, the page is opened in an invisible WebView (WebView2, the Edge engine, on Windows; the system WebView on Android) and the JSON is taken from the DOM.
 
 ## Running
 
@@ -86,8 +86,32 @@ A ready folder with the `.exe`:
 dotnet publish -f net10.0-windows10.0.19041.0 -c Release -p:RuntimeIdentifierOverride=win-x64
 ```
 
+The project also targets Android, and restore looks at every target. To build for Windows without the Android workload installed, add `-p:TargetFrameworks=net10.0-windows10.0.19041.0` to the `dotnet run` / `dotnet publish` command (the release workflow does this).
+
 Settings and the last loaded schedule are stored in `%AppData%\SvitloTray`.
 Autostart uses the `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\SvitloTray` key with the `--tray` argument: the app starts minimized.
+
+## Android
+
+The same app builds for Android 5.0+ (arm64 and x86_64 devices). What differs from Windows:
+
+- There is no tray and no desktop widget: the state, the countdown and the schedule are in the app itself. The autostart, start minimized and widget options are hidden.
+- Warnings before a change and schedule change notices are Android notifications. On Android 13+ the app asks for permission on the first start.
+- The back button closes the settings, and otherwise sends the app to the background instead of closing it. Updates and warnings keep coming only while Android keeps the app in memory: the system may stop a background app (especially with battery optimization on), so warnings are not guaranteed if the app has not been opened for a long time.
+
+Requirements: .NET 10 SDK, the `maui-android` workload, Android SDK platform 36 and a JDK. Visual Studio's ".NET Multi-platform App UI development" workload installs all of them; otherwise point the build at them with `-p:AndroidSdkDirectory=… -p:JavaSdkDirectory=…`.
+
+```powershell
+dotnet workload install maui-android
+dotnet publish -f net10.0-android -c Release -o publish/android
+```
+
+This produces `publish/android/ua.svitlo.tray-Signed.apk`: copy it to the phone and open it (Android asks to allow installing apps from this source).
+The APK is signed with the local debug key of the machine that built it. Android installs an update over the old version only if both are signed with the same key; otherwise uninstall the old version first (this resets the settings).
+
+To run on a connected phone (USB debugging on) or an emulator: `dotnet build -t:Run -f net10.0-android`, or pick an Android device in Visual Studio.
+
+Settings and the last loaded schedule are stored in the app's private storage.
 
 ## Structure
 
@@ -107,6 +131,10 @@ Platforms/Windows/
   NativeTrayIcon.cs       Win32 tray icon (Shell_NotifyIcon), menu, notifications
   TrayIconRenderer.cs     drawing the icon with digits (System.Drawing)
   WindowsHost.cs          close button → tray, single instance, autostart
+Platforms/Android/
+  MainActivity.cs         app entry point (activity), MainApplication.cs
+  AndroidNotificationService.cs   warnings as Android notifications
+Resources/AppIcon/        Android launcher icon and splash screen
 ```
 
 ## Other regions

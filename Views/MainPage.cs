@@ -17,6 +17,9 @@ public sealed class MainPage : ContentPage
     static readonly int[] NotifyValues = { 0, 5, 10, 15, 30, 60 };
     static readonly List<string> LanguageNames = Loc.All.Select(Loc.NativeName).ToList();
 
+    /// <summary>Autostart, start minimized and the desktop widget exist only on Windows.</summary>
+    static readonly bool DesktopOptions = OperatingSystem.IsWindows();
+
     static List<string> ModeNames() => new() { S.ModeAddress, S.ModeQueue, S.ModeLink };
 
     static List<string> NotifyNames() =>
@@ -146,9 +149,9 @@ public sealed class MainPage : ContentPage
                 _notifySection,
                 _notifyPicker,
                 CheckRow(_changeNotifyBox, _changeNotifyLabel),
-                CheckRow(_autoStartBox, _autoStartLabel),
-                CheckRow(_minimizedBox, _minimizedLabel),
-                CheckRow(_widgetBox, _widgetLabel),
+                CheckRow(_autoStartBox, _autoStartLabel, DesktopOptions),
+                CheckRow(_minimizedBox, _minimizedLabel, DesktopOptions),
+                CheckRow(_widgetBox, _widgetLabel, DesktopOptions),
                 _languageSection,
                 _languagePicker,
                 _settingsError,
@@ -202,6 +205,26 @@ public sealed class MainPage : ContentPage
         if (!_svc.Settings.HasSource && !_settingsPanel.IsVisible) ToggleSettings();
     }
 
+    /// <summary>
+    /// Back button (Android): closes the settings first. Otherwise the app goes to the background
+    /// instead of closing, like the window's close button hides it to the tray on Windows,
+    /// so the schedule keeps updating while the system keeps the app in memory.
+    /// </summary>
+    protected override bool OnBackButtonPressed()
+    {
+        if (_settingsPanel.IsVisible)
+        {
+            ToggleSettings();
+            return true;
+        }
+#if ANDROID
+        Microsoft.Maui.ApplicationModel.Platform.CurrentActivity?.MoveTaskToBack(true);
+        return true;
+#else
+        return base.OnBackButtonPressed();
+#endif
+    }
+
     // ================= Static texts =================
 
     /// <summary>Sets every fixed caption in the current language (on start and after a language switch).</summary>
@@ -215,7 +238,7 @@ public sealed class MainPage : ContentPage
             _settingsButton.Text = S.SettingsButton(_settingsPanel.IsVisible);
 
             _sourceSection.Text = S.DataSource;
-            _notifySection.Text = S.NotificationsAndStartup;
+            _notifySection.Text = DesktopOptions ? S.NotificationsAndStartup : S.NotificationsSection;
             _languageSection.Text = S.LanguageSection;
 
             _modePicker.Title = S.SourcePickerTitle;
@@ -358,11 +381,12 @@ public sealed class MainPage : ContentPage
         return label;
     }
 
-    static View CheckRow(CheckBox box, Label label)
+    static View CheckRow(CheckBox box, Label label, bool visible = true)
     {
         var grid = new Grid
         {
             ColumnSpacing = 6,
+            IsVisible = visible,
             ColumnDefinitions =
             {
                 new ColumnDefinition(GridLength.Auto),

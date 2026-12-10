@@ -32,7 +32,9 @@ public sealed class EnergyUaClient
 
     public EnergyUaClient()
     {
-        var handler = new HttpClientHandler
+        // The managed .NET handler on every platform (HttpClientHandler uses it on Windows anyway).
+        // On Android HttpClientHandler would go through the Java HTTP stack, which Cloudflare answers with 403.
+        var handler = new SocketsHttpHandler
         {
             AutomaticDecompression = DecompressionMethods.All,
             UseCookies = true,

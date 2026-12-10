@@ -27,6 +27,9 @@ public static class MauiProgram
             events.AddWindows(windows =>
                 windows.OnWindowCreated(window =>
                     SvitloTray.WinUI.WindowsHost.OnWindowCreated(window, SettingsStore.Instance.Current.StartMinimized))));
+#elif ANDROID
+        builder.Services.AddSingleton<ITrayService, SvitloTray.Droid.AndroidNotificationService>();
+        builder.Services.AddSingleton<IPlatformIntegration, NullPlatformIntegration>();
 #else
         builder.Services.AddSingleton<ITrayService, NullTrayService>();
         builder.Services.AddSingleton<IPlatformIntegration, NullPlatformIntegration>();
