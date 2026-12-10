@@ -5,4 +5,9 @@
 	<uses-permission android:name="android.permission.INTERNET" />
 	<!-- Warnings before a power change and schedule updates (asked at runtime on Android 13+). -->
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+	<!-- The widget updates itself at the minute and at the moment the power state changes.
+	     Android 12–12L grants SCHEDULE_EXACT_ALARM by default; Android 13+ grants USE_EXACT_ALARM at install.
+	     (Google Play allows USE_EXACT_ALARM only for alarm and calendar apps: see README before publishing there.) -->
+	<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+	<uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 </manifest>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget background for the "unknown" state (the same colors as the app's state card). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#6E7681" />
+    <corners android:radius="16dp" />
+</shape>

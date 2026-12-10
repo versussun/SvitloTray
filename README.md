@@ -95,9 +95,13 @@ Autostart uses the `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\SvitloTra
 
 The same app builds for Android 5.0+ (arm64 and x86_64 devices). What differs from Windows:
 
-- There is no tray and no desktop widget: the state, the countdown and the schedule are in the app itself. The autostart, start minimized and widget options are hidden.
-- Warnings before a change and schedule change notices are Android notifications. On Android 13+ the app asks for permission on the first start.
-- The back button closes the settings, and otherwise sends the app to the background instead of closing it. Updates and warnings keep coming only while Android keeps the app in memory: the system may stop a background app (especially with battery optimization on), so warnings are not guaranteed if the app has not been opened for a long time.
+- There is no tray: instead there is a **home screen widget** (2×1, resizable): the state on a green/red/yellow card, when it changes and how long is left, e.g. "Світла немає / Увімкнуть о 11:30 / через 3 год 30 хв". Tapping it opens the app. Add it like any widget: long press on the home screen → Widgets → Світло.
+- The desktop widget, autostart and start minimized options are hidden.
+- Warnings before a change and schedule change notices are Android notifications. On Android 13+ the app asks for permission the first time its window opens.
+- The back button closes the settings, and otherwise sends the app to the background instead of closing it. Android may stop a background app (especially with battery optimization on); updates and warnings come only while the app runs.
+
+How the widget stays current: launchers update a widget every 30 minutes at most, so the widget schedules its own updates at the next minute (for the countdown), at the moment of the next change and at midnight, and again after the clock or the time zone changes. These alarms do not wake a sleeping phone: the widget catches up when the screen turns on. Each update also starts the app in the background if Android has stopped it, so the schedule is reloaded from the site and the warnings keep coming while a widget is on the home screen.
+Exact alarms need the `USE_EXACT_ALARM` permission (Android 13+, granted at install; `SCHEDULE_EXACT_ALARM` on Android 12). Without it the widget drops the countdown line, since its updates may then be up to 10 minutes late. Google Play allows `USE_EXACT_ALARM` only for alarm and calendar apps, so it would have to be reviewed before publishing there; installing the APK directly is not affected.
 
 Requirements: .NET 10 SDK, the `maui-android` workload, Android SDK platform 36 and a JDK. Visual Studio's ".NET Multi-platform App UI development" workload installs all of them; otherwise point the build at them with `-p:AndroidSdkDirectory=… -p:JavaSdkDirectory=…`.
 
@@ -133,7 +137,9 @@ Platforms/Windows/
   WindowsHost.cs          close button → tray, single instance, autostart
 Platforms/Android/
   MainActivity.cs         app entry point (activity), MainApplication.cs
-  AndroidNotificationService.cs   warnings as Android notifications
+  AndroidTrayService.cs   the tray's stand-in: warnings as notifications, keeps the widget in sync
+  PowerWidget.cs          home screen widget: drawing and its own update schedule
+  Resources/              widget layout, backgrounds and picker texts, dark theme color
 Resources/AppIcon/        Android launcher icon and splash screen
 ```
 

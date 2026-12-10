@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts Android shows outside the app (widget picker). Ukrainian by default, English in values-en. -->
+<resources>
+    <string name="widget_name">Світло</string>
+    <string name="widget_description">Чи є світло і коли це зміниться</string>
+    <string name="widget_preview_status">Світло є</string>
+    <string name="widget_preview_next">Відключать о 15:00</string>
+    <string name="widget_preview_left">через 1 год 25 хв</string>
+</resources>
